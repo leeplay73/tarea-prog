@@ -1,0 +1,40 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Inicio</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Componente 1: ion-refresher (pull-to-refresh) -->
+  <ion-refresher slot="fixed" (ionRefresh)="refrescar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Componente 2: ion-card -->
+  <ion-card>
+    <div class="banda">
+      <p class="etiqueta">RESUMEN</p>
+      <h2>{{ pendientes }} tareas pendientes</h2>
+    </div>
+    <ion-card-content>
+      Próxima entrega: <strong>{{ proxima }}</strong>. Desliza hacia abajo para actualizar.
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Componente 3: ion-list -->
+  <ion-list>
+    <ion-list-header><ion-label>Últimas tareas</ion-label></ion-list-header>
+    <ion-item *ngFor="let t of ultimas">
+      <ion-label>
+        <h3>{{ t.titulo }}</h3>
+        <p>{{ t.detalle }}</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+
+  <!-- Componente 4: ion-fab -->
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/tareas"><ion-icon name="add"></ion-icon></ion-fab-button>
+  </ion-fab>
+</ion-content>

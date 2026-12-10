@@ -1,0 +1,1 @@
+Guarda aquí 1 captura por gesto: gesto1_swipe.png, gesto2_refresh.png, gesto3_zoom.png, gesto4_longpress.png

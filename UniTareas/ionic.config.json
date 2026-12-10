@@ -1,0 +1,5 @@
+{
+  "name": "UniTareas",
+  "integrations": { "capacitor": {} },
+  "type": "angular-standalone"
+}

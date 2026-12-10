@@ -1,0 +1,81 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Conectividad</ion-title>
+  </ion-toolbar>
+  <app-estado-red></app-estado-red>
+</ion-header>
+
+<ion-content>
+  <!-- Estado actual de la red -->
+  <ion-card>
+    <div class="banda" [class.sin]="!red.conectado">
+      <p class="etiqueta">ESTADO DE LA RED</p>
+      <h2>{{ red.conectado ? 'En línea' : 'Sin conexión' }}</h2>
+      <p class="tipo">{{ red.tipo }}</p>
+    </div>
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-label class="ion-text-wrap">
+          <h3>Simular sin conexión</h3>
+          <p>Úsalo para probar el modo offline sin apagar el WiFi</p>
+        </ion-label>
+        <ion-toggle slot="end" aria-label="Simular sin conexión"
+                    [checked]="red.simulandoSinConexion" (ionChange)="simular($event)"></ion-toggle>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Datos de sincronización -->
+  <ion-list>
+    <ion-list-header><ion-label>Sincronización</ion-label></ion-list-header>
+    <ion-item>
+      <ion-label>Cambios pendientes</ion-label>
+      <ion-badge slot="end" [color]="tareas.pendientes ? 'warning' : 'success'">{{ tareas.pendientes }}</ion-badge>
+    </ion-item>
+    <ion-item>
+      <ion-label>Última sincronización</ion-label>
+      <ion-note slot="end">{{ tareas.ultimaSync ? (tareas.ultimaSync | date:'HH:mm:ss') : 'Nunca' }}</ion-note>
+    </ion-item>
+    <ion-item>
+      <ion-label>Tareas en el servidor</ion-label>
+      <ion-note slot="end">{{ servidor.total }}</ion-note>
+    </ion-item>
+    <ion-item lines="none">
+      <ion-label>Tareas en el teléfono</ion-label>
+      <ion-note slot="end">{{ tareas.tareas.length }}</ion-note>
+    </ion-item>
+  </ion-list>
+
+  <div class="acciones">
+    <ion-button expand="block" [disabled]="!red.conectado || tareas.sincronizando || tareas.pendientes === 0"
+                (click)="sincronizar()">
+      <ion-icon slot="start" name="sync-outline"></ion-icon>
+      {{ tareas.sincronizando ? 'Sincronizando…' : 'Sincronizar ahora' }}
+    </ion-button>
+  </div>
+
+  <!-- Cola de cambios -->
+  <ion-list *ngIf="tareas.cola.length > 0">
+    <ion-list-header><ion-label>Cola de cambios</ion-label></ion-list-header>
+    <ion-item *ngFor="let op of tareas.cola">
+      <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
+      <ion-label class="ion-text-wrap">
+        <h3>{{ etiqueta(op) }}</h3>
+        <p>Esperando conexión · {{ op.fecha | date:'HH:mm:ss' }}</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+
+  <!-- Registro de eventos -->
+  <ion-list>
+    <ion-list-header><ion-label>Registro de eventos</ion-label></ion-list-header>
+    <ion-item *ngIf="tareas.registro.length === 0" lines="none">
+      <ion-label class="ion-text-wrap"><p>Todavía no hay eventos.</p></ion-label>
+    </ion-item>
+    <ion-item *ngFor="let linea of tareas.registro | slice:0:8">
+      <ion-label class="ion-text-wrap"><p>{{ linea }}</p></ion-label>
+    </ion-item>
+  </ion-list>
+  <div style="height: 24px"></div>
+</ion-content>

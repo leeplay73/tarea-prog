@@ -1,0 +1,43 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Tareas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Componente 1: ion-refresher -->
+  <ion-refresher slot="fixed" (ionRefresh)="refrescar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Componentes 2 y 3: ion-list + ion-item-sliding (swipe para eliminar) -->
+  <ion-list>
+    <ion-item-sliding *ngFor="let t of servicio.tareas" #sliding>
+      <!-- Long-press sobre el item: abre el menú contextual -->
+      <ion-item appLongPress (appLongPress)="menuContextual(t)" [class.completada]="t.completada">
+        <ion-icon slot="start" [name]="t.completada ? 'checkmark-circle' : 'ellipse-outline'"></ion-icon>
+        <ion-label>
+          <h3>{{ t.titulo }}</h3>
+          <p>{{ t.detalle }}</p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item-options side="end">
+        <ion-item-option color="danger" expandable (click)="eliminar(t, sliding)">
+          <ion-icon slot="icon-only" name="trash"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+  </ion-list>
+
+  <div class="pistas">
+    <p>← Desliza una tarea para eliminarla</p>
+    <p>Mantén presionada una tarea para ver más opciones</p>
+  </div>
+
+  <!-- Componente 4: ion-fab -->
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="nueva()"><ion-icon name="add"></ion-icon></ion-fab-button>
+  </ion-fab>
+</ion-content>

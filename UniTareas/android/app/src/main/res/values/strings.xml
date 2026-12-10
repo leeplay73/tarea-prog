@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">UniTareas</string>
+    <string name="title_activity_main">UniTareas</string>
+    <string name="package_name">com.uapa.unitareas</string>
+    <string name="custom_url_scheme">com.uapa.unitareas</string>
+</resources>

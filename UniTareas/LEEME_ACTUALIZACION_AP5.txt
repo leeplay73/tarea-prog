@@ -1,0 +1,16 @@
+ACTUALIZACION SEMANA 5 - UniTareas (Bluetooth y NFC)
+
+1. Copia el contenido de este ZIP sobre la carpeta de tu proyecto UniTareas
+   (acepta reemplazar archivos).
+2. En la terminal, dentro de esa carpeta:  npm start
+3. Abre la app en DOS ventanas del navegador y entra a "Compartir tareas" en ambas.
+   - Ventana 2: "Recibir tareas".  Ventana 1: "Buscar dispositivos" -> toca el dispositivo.
+   - NFC: "Escribir en etiqueta" y luego "Leer etiqueta" (etiqueta virtual).
+
+Para usarlo en dos telefonos Android (modo real):
+   npm install @yesprasoon/capacitor-bluetooth-communication
+   npm install @capgo/capacitor-nfc@6
+   npm run android:sync
+   npx cap open android
+Empareja los telefonos en los ajustes de Bluetooth antes de enviar.
+Si los plugins no estan instalados, la app funciona en modo simulacion.
