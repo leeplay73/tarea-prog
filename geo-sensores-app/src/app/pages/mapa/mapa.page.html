@@ -1,0 +1,50 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Mapa</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="toggleTracking()">
+        <ion-icon slot="start" [name]="loc.tracking() ? 'stop' : 'play'"></ion-icon>
+        {{ loc.tracking() ? 'Detener' : 'Rastrear' }}
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="tapMode()" (ionChange)="tapMode.set($any($event.detail.value))">
+      <ion-segment-button value="test"><ion-label>Tocar = punto de prueba</ion-label></ion-segment-button>
+      <ion-segment-button value="center"><ion-label>Tocar = mover geocerca</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="false" [scrollY]="false">
+  <div class="wrap">
+    <div #mapEl class="map"></div>
+
+    <div class="overlay">
+      <app-location-error [error]="loc.error()" (retry)="loc.getCurrentPosition()" (dismiss)="loc.clearError()" />
+
+      <div class="status">
+        @if (geo.userDistance() !== null) {
+          <ion-chip [color]="geo.userInside() ? 'success' : 'danger'">
+            Tú: {{ geo.userInside() ? 'DENTRO' : 'FUERA' }} · {{ fmt(geo.userDistance()!) }}
+          </ion-chip>
+        }
+        <ion-chip color="tertiary">Radio {{ geo.radius() }} m</ion-chip>
+        @if (loc.tracking()) {
+          <ion-chip color="primary">● {{ loc.updates() }} lecturas</ion-chip>
+        }
+        @if (geo.testPoint()) {
+          <ion-chip [color]="geo.testInside() ? 'success' : 'danger'" (click)="clearTest()">
+            Punto: {{ geo.testInside() ? 'DENTRO' : 'FUERA' }} ✕
+          </ion-chip>
+        }
+      </div>
+    </div>
+  </div>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="centerOnMe()" [color]="follow() ? 'primary' : 'medium'">
+      <ion-icon name="locate"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

@@ -1,0 +1,132 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Geocerca (Haversine)</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <app-location-error [error]="loc.error()" (retry)="loc.getCurrentPosition()" (dismiss)="loc.clearError()" />
+
+  <!-- Configuración -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Configuración</ion-card-subtitle>
+      <ion-card-title>Zona circular</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list lines="full">
+        <ion-item>
+          <ion-input label="Latitud centro" labelPlacement="stacked" type="number" inputmode="decimal"
+            [(ngModel)]="centerLat" (ionBlur)="applyCenter()"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input label="Longitud centro" labelPlacement="stacked" type="number" inputmode="decimal"
+            [(ngModel)]="centerLng" (ionBlur)="applyCenter()"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-range label="Radio" labelPlacement="stacked" [min]="10" [max]="2000" [step]="10" [pin]="true"
+            [value]="geo.radius()" (ionInput)="onRadius($event)">
+          </ion-range>
+          <ion-note slot="end" class="mono">{{ geo.radius() }} m</ion-note>
+        </ion-item>
+      </ion-list>
+      <ion-button expand="block" fill="outline" (click)="useMyLocationAsCenter()">
+        <ion-icon slot="start" name="locate"></ion-icon>Usar mi ubicación como centro
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Usuario real -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Tu posición actual</ion-card-subtitle>
+      <ion-card-title>
+        @if (geo.userInside() === null) {
+          Sin ubicación
+        } @else {
+          <ion-badge [color]="geo.userInside() ? 'success' : 'danger'" class="state">
+            {{ geo.userInside() ? 'DENTRO' : 'FUERA' }}
+          </ion-badge>
+        }
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      @if (geo.userDistance() !== null) {
+        <p>Distancia al centro: <b class="mono">{{ fmt(geo.userDistance()!) }}</b>
+          (radio {{ geo.radius() }} m)</p>
+        <p>
+          @if (geo.userInside()) {
+            Te quedan <b>{{ fmt(geo.radius() - geo.userDistance()!) }}</b> antes de salir.
+          } @else {
+            Te faltan <b>{{ fmt(geo.userDistance()! - geo.radius()) }}</b> para entrar.
+          }
+        </p>
+        <p class="hint">Activa el rastreo continuo para recibir avisos al entrar o salir.</p>
+      } @else {
+        <ion-button size="small" (click)="loc.getCurrentPosition()">Obtener ubicación</ion-button>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Punto de prueba -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Simulación</ion-card-subtitle>
+      <ion-card-title>Probar un punto</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list lines="full">
+        <ion-item>
+          <ion-input label="Latitud" labelPlacement="stacked" type="number" inputmode="decimal" [(ngModel)]="testLat"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input label="Longitud" labelPlacement="stacked" type="number" inputmode="decimal" [(ngModel)]="testLng"></ion-input>
+        </ion-item>
+      </ion-list>
+      <div class="row">
+        <ion-button (click)="checkTestPoint()"><ion-icon slot="start" name="flask"></ion-icon>Evaluar</ion-button>
+        <ion-button fill="outline" (click)="randomPoint()"><ion-icon slot="start" name="shuffle"></ion-icon>Aleatorio</ion-button>
+      </div>
+
+      @if (geo.testDistance() !== null) {
+        <div class="result" [class.in]="geo.testInside()">
+          <ion-icon [name]="geo.testInside() ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+          <div>
+            <b>{{ geo.testInside() ? 'El punto está DENTRO' : 'El punto está FUERA' }}</b><br />
+            <span class="mono">d = {{ fmt(geo.testDistance()!) }} {{ geo.testInside() ? '≤' : '>' }} r = {{ geo.radius() }} m</span>
+          </div>
+        </div>
+      }
+      <p class="hint">También puedes tocar el mapa para colocar el punto de prueba.</p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Historial -->
+  @if (geo.events().length) {
+    <ion-card>
+      <ion-card-header><ion-card-subtitle>Eventos detectados</ion-card-subtitle></ion-card-header>
+      <ion-card-content>
+        <ion-list lines="none">
+          @for (e of geo.events(); track e.timestamp) {
+            <ion-item>
+              <ion-badge slot="start" [color]="e.type === 'ENTER' ? 'success' : 'danger'">{{ e.type === 'ENTER' ? 'Entrada' : 'Salida' }}</ion-badge>
+              <ion-label class="mono">{{ fmt(e.distance) }}</ion-label>
+              <ion-note slot="end">{{ e.timestamp | date: 'HH:mm:ss' }}</ion-note>
+            </ion-item>
+          }
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <!-- Fórmula -->
+  <ion-card>
+    <ion-card-header><ion-card-subtitle>Fórmula de Haversine</ion-card-subtitle></ion-card-header>
+    <ion-card-content class="formula mono">
+      a = sin²(Δφ/2) + cos φ₁ · cos φ₂ · sin²(Δλ/2)<br />
+      c = 2 · atan2(√a, √(1−a))<br />
+      d = R · c &nbsp;&nbsp;(R = 6 371 km)<br /><br />
+      Dentro ⇔ d ≤ radio
+    </ion-card-content>
+  </ion-card>
+</ion-content>
