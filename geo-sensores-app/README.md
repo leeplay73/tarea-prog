@@ -50,6 +50,14 @@ npm start            # abre http://localhost:4200
 
 En el navegador de escritorio la ubicación funciona (el navegador pide permiso), pero un PC no tiene acelerómetro. Para probar los sensores usa un teléfono, o en Chrome DevTools abre **⋮ → More tools → Sensors** para simular ubicación y orientación.
 
+### En el celular (navegador, misma red Wi-Fi)
+
+```bash
+npm run start:movil
+```
+
+Abre en el celular `https://<IP-de-tu-PC>:4200` (la IP sale con `ipconfig`) y acepta la advertencia del certificado. Se usa HTTPS porque los navegadores solo dan ubicación y sensores en páginas seguras.
+
 ### Android
 
 ```bash
