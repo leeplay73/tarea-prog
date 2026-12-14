@@ -1,0 +1,13 @@
+.loading { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.big {
+  display: grid; gap: 10px; margin-bottom: 12px;
+  > div { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .lbl { width: 80px; color: var(--ion-color-medium); font-size: .85rem; }
+  .val { font-size: 1.35rem; font-weight: 600; color: var(--ion-text-color); }
+}
+.live {
+  display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--ion-color-danger); margin-right: 6px; animation: blink 1s infinite;
+}
+@keyframes blink { 50% { opacity: .2; } }
+.history ion-item { --min-height: 32px; font-size: .85rem; }

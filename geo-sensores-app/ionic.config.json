@@ -1,0 +1,5 @@
+{
+  "name": "geo-sensores-app",
+  "integrations": { "capacitor": {} },
+  "type": "angular-standalone"
+}

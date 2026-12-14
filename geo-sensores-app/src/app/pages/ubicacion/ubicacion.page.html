@@ -1,0 +1,92 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Mi ubicación</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <app-location-error
+    [error]="loc.error()"
+    (retry)="loc.tracking() ? null : loc.getCurrentPosition()"
+    (dismiss)="loc.clearError()" />
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>
+        {{ loc.tracking() ? 'watchPosition() activo' : 'getCurrentPosition()' }}
+      </ion-card-subtitle>
+      <ion-card-title>Posición actual</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      @if (loc.loading()) {
+        <div class="loading"><ion-spinner name="crescent"></ion-spinner> Obteniendo ubicación…</div>
+      }
+
+      @if (loc.coords(); as c) {
+        <div class="big">
+          <div><span class="lbl">Latitud</span><span class="mono val">{{ c.latitude | number: '1.6-6' }}°</span></div>
+          <div><span class="lbl">Longitud</span><span class="mono val">{{ c.longitude | number: '1.6-6' }}°</span></div>
+          <div>
+            <span class="lbl">Precisión</span>
+            <span class="mono val">± {{ c.accuracy | number: '1.0-1' }} m</span>
+            <ion-badge [color]="accuracyLevel(c.accuracy).color">{{ accuracyLevel(c.accuracy).text }}</ion-badge>
+          </div>
+        </div>
+
+        <ion-list lines="inset">
+          <ion-item>
+            <ion-label>Altitud</ion-label>
+            <ion-note slot="end" class="mono">{{ c.altitude != null ? (c.altitude | number: '1.0-1') + ' m' : 'N/D' }}</ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label>Velocidad</ion-label>
+            <ion-note slot="end" class="mono">{{ c.speed != null ? ((c.speed * 3.6) | number: '1.0-1') + ' km/h' : 'N/D' }}</ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label>Rumbo</ion-label>
+            <ion-note slot="end" class="mono">{{ c.heading != null ? (c.heading | number: '1.0-0') + '°' : 'N/D' }}</ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label>Última lectura</ion-label>
+            <ion-note slot="end" class="mono">{{ loc.position()!.timestamp | date: 'HH:mm:ss' }}</ion-note>
+          </ion-item>
+        </ion-list>
+      } @else if (!loc.loading()) {
+        <p>Aún no hay datos de ubicación. Pulsa <b>Obtener ubicación</b>.</p>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  <ion-button expand="block" (click)="loc.getCurrentPosition()" [disabled]="loc.loading() || loc.tracking()">
+    <ion-icon slot="start" name="locate"></ion-icon>
+    Obtener ubicación
+  </ion-button>
+
+  <ion-button expand="block" [color]="loc.tracking() ? 'danger' : 'success'" (click)="toggleTracking()">
+    <ion-icon slot="start" [name]="loc.tracking() ? 'stop' : 'play'"></ion-icon>
+    {{ loc.tracking() ? 'Detener rastreo' : 'Iniciar rastreo continuo' }}
+  </ion-button>
+
+  @if (loc.tracking() || loc.updates() > 0) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>Rastreo continuo</ion-card-subtitle>
+        <ion-card-title>
+          @if (loc.tracking()) { <span class="live"></span> }
+          {{ loc.updates() }} actualizaciones
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="none" class="history">
+          @for (p of loc.track().slice(-5).reverse(); track p.timestamp) {
+            <ion-item>
+              <ion-label class="mono">{{ p.lat | number: '1.5-5' }}, {{ p.lng | number: '1.5-5' }}</ion-label>
+              <ion-note slot="end" class="mono">± {{ p.accuracy | number: '1.0-0' }} m · {{ p.timestamp | date: 'HH:mm:ss' }}</ion-note>
+            </ion-item>
+          }
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  }
+</ion-content>

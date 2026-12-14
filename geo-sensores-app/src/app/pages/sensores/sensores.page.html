@@ -1,0 +1,105 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Sensores de movimiento</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-button expand="block" [color]="m.running() ? 'danger' : 'success'" (click)="toggle()">
+    <ion-icon slot="start" [name]="m.running() ? 'stop' : 'play'"></ion-icon>
+    {{ m.running() ? 'Detener sensores' : 'Iniciar sensores' }}
+  </ion-button>
+
+  @if (m.error()) {
+    <ion-card color="warning">
+      <ion-card-content><ion-icon name="warning"></ion-icon> {{ m.error() }}</ion-card-content>
+    </ion-card>
+  }
+
+  <!-- Acelerómetro -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Acelerómetro · m/s² (incluye gravedad)</ion-card-subtitle>
+      <ion-card-title class="mono">|a| = {{ m.magnitude() | number: '1.2-2' }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      @for (axis of ['x', 'y', 'z']; track axis) {
+        @let v = $any(m.accelWithGravity())[axis];
+        <div class="axis">
+          <span class="name">{{ axis.toUpperCase() }}</span>
+          <div class="track">
+            <div class="fill {{ axis }}" [style.width.%]="bar(v)" [style.left.%]="v < 0 ? 50 - bar(v) : 50"></div>
+            <div class="mid"></div>
+          </div>
+          <span class="mono val">{{ v | number: '1.2-2' }}</span>
+        </div>
+      }
+      <svg viewBox="0 0 300 60" class="spark" preserveAspectRatio="none">
+        <line x1="0" x2="300" [attr.y1]="60 - (m.shakeThreshold / 30) * 60" [attr.y2]="60 - (m.shakeThreshold / 30) * 60" class="thr" />
+        <polyline [attr.points]="sparkline()" />
+      </svg>
+      <ion-note>Lineal sin gravedad: x {{ m.acceleration().x | number: '1.1-1' }},
+        y {{ m.acceleration().y | number: '1.1-1' }}, z {{ m.acceleration().z | number: '1.1-1' }}</ion-note>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Sacudidas -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Detección de sacudida</ion-card-subtitle>
+      <ion-card-title>{{ m.shakes() }} sacudidas</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-range label="Umbral" labelPlacement="stacked" [min]="11" [max]="30" [step]="1" [pin]="true"
+          [value]="m.shakeThreshold" (ionInput)="m.shakeThreshold = +$any($event).detail.value"></ion-range>
+        <ion-note slot="end" class="mono">{{ m.shakeThreshold }} m/s²</ion-note>
+      </ion-item>
+      <ion-button size="small" fill="outline" (click)="m.resetShakes()"><ion-icon slot="start" name="refresh"></ion-icon>Reiniciar</ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Nivel de burbuja -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Nivel (gravedad X/Y)</ion-card-subtitle>
+      <ion-card-title class="mono">Inclinación {{ tilt() | number: '1.0-0' }}°</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="level">
+        <div class="ring"></div>
+        <div class="bubble" [class.ok]="tilt() < 3"
+          [style.transform]="'translate(' + bubble().x + 'px,' + bubble().y + 'px)'"></div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Giroscopio -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Giroscopio · velocidad de rotación (°/s)</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item><ion-label>α (eje Z)</ion-label><ion-note slot="end" class="mono">{{ m.rotationRate().alpha | number: '1.1-1' }}</ion-note></ion-item>
+      <ion-item><ion-label>β (eje X)</ion-label><ion-note slot="end" class="mono">{{ m.rotationRate().beta | number: '1.1-1' }}</ion-note></ion-item>
+      <ion-item lines="none"><ion-label>γ (eje Y)</ion-label><ion-note slot="end" class="mono">{{ m.rotationRate().gamma | number: '1.1-1' }}</ion-note></ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Orientación -->
+  <ion-card>
+    <ion-card-header><ion-card-subtitle>Orientación (°)</ion-card-subtitle></ion-card-header>
+    <ion-card-content>
+      <div class="orient">
+        <div class="phone" [style.transform]="'rotateX(' + m.orientation().beta + 'deg) rotateY(' + m.orientation().gamma + 'deg)'">📱</div>
+        <div class="mono">
+          α {{ m.orientation().alpha | number: '1.0-0' }}°<br />
+          β {{ m.orientation().beta | number: '1.0-0' }}°<br />
+          γ {{ m.orientation().gamma | number: '1.0-0' }}°
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-text color="medium"><p class="ion-text-center small">Muestras recibidas: {{ m.samples() }}</p></ion-text>
+</ion-content>
